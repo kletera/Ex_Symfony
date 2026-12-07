@@ -4,24 +4,22 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
-use App\Service\UploadFileService;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\UserService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+
 
 class RegistrationController extends AbstractController
 {
     public function __construct(
-        public readonly UploadFileService $upload,
+        private readonly UserService $userService,
     ) 
     {}
 
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, 
+    public function register(Request $request
     ): Response
     {
         $user = new User();
@@ -29,32 +27,12 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+            $icon = $form->get('icon')->getData();
 
-            // import facultatif d'une image de profi
-            $file = $form->get('icon')->getData();
-            if($file){
-                 try {
-                    //Appel du service
-                    $newFilename = $this->upload->upload($file);
-
-                    //Set du nom du fichier renommé
-                    $user->setIcon($newFilename);
-                } catch (FileException $e) {
+            $result=$this->userService->create($user, $icon);
                     
-                    $this->addFlash('warning', $e->getMessage());
-
-                    return $this->redirectToRoute('app_register');
-                }
-            }
-
-            $entityManager->persist($user);
-            $entityManager->flush();
-
+            $this->addFlash($result['type'], $result['message']);
             return $this->redirectToRoute('app_register');
         }
 
