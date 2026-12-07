@@ -1,3 +1,4 @@
+{# templates/user/show_user.html.twig #}
 {% extends "base.html.twig" %}
 
 {% block title %}Détail de l'utilisateur{% endblock %}
@@ -8,21 +9,26 @@
             <div class="card bg-base-100 shadow-xl">
                 <div class="card-body">
                     <h1 class="card-title text-3xl">Détail de l'utilisateur</h1>
-
-                    <ul class="mt-4 space-y-3">
-                        <li>
-                            <span class="font-semibold">Prénom :</span>
-                            {{ user.firstname }}
-                        </li>
-                        <li>
-                            <span class="font-semibold">Nom :</span>
-                            {{ user.lastname }}
-                        </li>
-                        <li>
-                            <span class="font-semibold">Email :</span>
-                            {{ user.email }}
-                        </li>
-                    </ul>
+                    <div class="flex gap-8">
+                        <img src="{{ asset('uploads/images/' ~ user.icon) }}"
+                        alt="Icon actuel"
+                        style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">
+    
+                        <ul class="mt-4 space-y-3">
+                            <li>
+                                <span class="font-semibold">Prénom :</span>
+                                {{ user.firstname }}
+                            </li>
+                            <li>
+                                <span class="font-semibold">Nom :</span>
+                                {{ user.lastname }}
+                            </li>
+                            <li>
+                                <span class="font-semibold">Email :</span>
+                                {{ user.email }}
+                            </li>
+                        </ul>
+                    </div>
 
                     <div class="card-actions justify-end mt-6">
                         <a href="{{ path('app_profile_edit') }}" class="btn btn-primary">

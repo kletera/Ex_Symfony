@@ -1,3 +1,4 @@
+{# templates/user/form_profile.html.twig #}
 {% extends 'base.html.twig' %}
 {% block title %}Modifier son profil{% endblock %}
 {% block body %}
@@ -15,6 +16,32 @@
             {{ form_label(form.lastname) }}
             {{ form_widget(form.lastname) }}
             {{ form_errors(form.lastname) }}
+        </div>
+        <div class="flex flex-col">
+            {{ form_label(form.email) }}
+            {{ form_widget(form.email) }}
+            {{ form_errors(form.email) }}
+        </div>
+        <div class="flex flex-col">
+            {{ form_label(form.update_email) }}
+            {{ form_widget(form.update_email) }}
+            {{ form_errors(form.update_email) }}
+        </div>
+        <div class="flex flex-col">
+            {{ form_label(form.icon) }}
+            {% if user.icon %}
+                {{ form_widget(form.icon) }}
+                <img src="{{ asset('uploads/images/' ~ user.icon) }}"
+                    alt="Icon actuel"
+                    style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">
+            {% else %}
+                <p>Aucune image</p>
+            {% endif %}
+        </div>
+        <div class="flex flex-col">
+            {{ form_label(form.newIcon) }}
+            {{ form_widget(form.newIcon) }}
+            {{ form_errors(form.newIcon) }}
         </div>
         
         {{ form_rest(form) }}

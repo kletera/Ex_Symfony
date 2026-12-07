@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\ProfileType;
-use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -57,6 +56,7 @@ class UserProfileController extends AbstractController
 
         return $this->render('user/form_profile.html.twig', [
             'form' => $form,
+            'user' => $user,
         ]);
     }
 }
