@@ -23,7 +23,7 @@ class UserService
         return $this->userRepository->findAll() ?? [];
     }
 
-    public function saveUser(User $user, string $email): array
+    public function saveUser(User $user, ?string $newEmail, ?UploadedFile $file=null): array
     {
          //Erreur de validations
         $errors = $this->validator->validate($user);
@@ -35,11 +35,27 @@ class UserService
         }
 
         //  Vérifier si le nouveau mail n'existe pas 
-        if ($user->getEmail()!=$email &&$this->userRepository->findOneBy(["email" => $user->getEmail()])) {
-
-            return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
+        if($newEmail && $newEmail !== $user->getEmail()){
+            if ($this->userRepository->findOneBy(["email" => $newEmail])) {
+    
+                return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
+            }
+            $user->setEmail($newEmail);
         }
 
+        // Récupération du fichier
+        if($file){
+            try {
+                //Appel du service
+                $newFilename = $this->upload->upload($file);
+
+                //Set du nom du fichier renommé
+                $user->setIcon($newFilename);
+            } catch (FileException $e) {
+                return ['type'=>'warning', 'message'=>$e->getMessage()];
+            }
+        
+        }
         
         try{
             $this->em->persist($user);
@@ -48,7 +64,7 @@ class UserService
             return ['type'=>'error', 'message'=>"Enregistrement échouer"];
         }
 
-        return ['type' => 'success', 'message' => 'Votre compte a bien été mis a jour.'];
+        return ['type' => 'success', 'message' => 'Votre compte a été mis a jour avec succéer.'];
     }
 
     public function create(User $user, ?UploadedFile $file=null): array{
@@ -72,7 +88,7 @@ class UserService
                 return ['type'=>'warning', 'message'=>$e->getMessage()];
             }
         
-            }
+        }
         try{
             $this->em->persist($user);
             $this->em->flush();

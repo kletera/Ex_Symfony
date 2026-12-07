@@ -12,9 +12,8 @@ use App\Service\UserService;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class UserController extends AbstractController
+class UserProfileController extends AbstractController
 {
 
     public function __construct(private UserService $userService,) {}
@@ -47,8 +46,9 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $email=$form->get('email')->getData();
-            $result=$this->userService->saveUser($user, $email);
+            $email=$form->get('update_email')->getData();
+            $icon=$form->get('icon')->getData();
+            $result=$this->userService->saveUser($user, $email, $icon);
 
             $this->addFlash($result['type'], $result['message']);
 

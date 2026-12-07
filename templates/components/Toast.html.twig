@@ -1,14 +1,19 @@
 {# templates/components/Toast.html.twig #}
-{% if  app.flashes('notice') %}
-    {% for message in app.flashes('notice') %}
+
+{% set map = {
+  notice: 'success',
+  success: 'success',
+  error: 'error',
+  danger: 'error',
+  warning: 'warning',
+  info: 'info'
+} %}
+
+{# Un seul appel à app.flashes() : il consomme les messages #}
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
         <div class="flash-notice">
-            <twig:Alert :message="message" type="success" />
+            <twig:Alert :message="message" :type="map[type] ?? 'info'" />
         </div>
     {% endfor %}
-{% else %}
-{% for message in app.flashes('error') %}
-        <div class="flash-notice">
-            <twig:Alert :message="message" type="error" />
-        </div>
-    {% endfor %}
-{% endif %}
+{% endfor %}
