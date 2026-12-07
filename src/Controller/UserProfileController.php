@@ -47,7 +47,7 @@ class UserProfileController extends AbstractController
 
         if ($form->isSubmitted()) {
             $email=$form->get('update_email')->getData();
-            $icon=$form->get('icon')->getData();
+            $icon=$form->get('newIcon')->getData();
             $result=$this->userService->saveUser($user, $email, $icon);
 
             $this->addFlash($result['type'], $result['message']);

@@ -33,7 +33,12 @@ class ProfileType extends AbstractType{
             'mapped' => false,
             'required' => false,
         ])
-        ->add('icon', FileType::class, [
+        ->add('icon', TextType::class, [
+            'label' => 'Icon actuel',
+            'required' => false,
+            'disabled' => true,
+        ])
+        ->add('newIcon', FileType::class, [
             'label'=> 'Importer une nouvelle image de profile',
             'mapped' => false,
             'required' => false,
