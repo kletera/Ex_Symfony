@@ -16,16 +16,39 @@ class UserService
         private readonly EntityManagerInterface $em,
         private readonly UserRepository $userRepository,
         public readonly UploadFileService $upload,
+        public readonly ValidatorInterface $validator,
     ) {}
 
     public function getAllUser(){
         return $this->userRepository->findAll() ?? [];
     }
 
-    public function saveUser(User $user): void
+    public function saveUser(User $user, string $email): array
     {
-        $this->em->persist($user);
-        $this->em->flush();
+         //Erreur de validations
+        $errors = $this->validator->validate($user);
+
+        //Test si on a des erreurs de validation
+        if(count($errors) > 0) {
+            //récupération du premier message d'erreur
+            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
+        }
+
+        //  Vérifier si le nouveau mail n'existe pas 
+        if ($user->getEmail()!=$email &&$this->userRepository->findOneBy(["email" => $user->getEmail()])) {
+
+            return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
+        }
+
+        
+        try{
+            $this->em->persist($user);
+            $this->em->flush();
+        }catch(ORMException $or){
+            return ['type'=>'error', 'message'=>"Enregistrement échouer"];
+        }
+
+        return ['type' => 'success', 'message' => 'Votre compte a bien été mis a jour.'];
     }
 
     public function create(User $user, ?UploadedFile $file=null): array{

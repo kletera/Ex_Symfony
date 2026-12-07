@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\ProfileType;
+use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class UserController extends AbstractController
 {
 
-    public function __construct(private UserService $userService) {}
+    public function __construct(private UserService $userService,) {}
 
     #[Route('/users', name: 'app_users')]
     #[IsGranted('IS_AUTHENTICATED_FULLY', message: 'Vous n\'est pas autorisé')]
@@ -42,16 +43,14 @@ class UserController extends AbstractController
     public function editProfil(#[CurrentUser] User $user, Request $request): Response
     {
 
-
         $form = $this->createForm(ProfileType::class, $user);
-
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted()) {
+            $email=$form->get('email')->getData();
+            $result=$this->userService->saveUser($user, $email);
 
-            $this->userService->saveUser($user);
-
-            $this->addFlash('notice', "L'utilisateur a été mis a jour");
+            $this->addFlash($result['type'], $result['message']);
 
             return $this->redirectToRoute('app_profile_edit');
         }
