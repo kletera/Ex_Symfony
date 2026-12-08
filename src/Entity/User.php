@@ -58,7 +58,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true, options:['default'=>'profil.png'])]
     private ?string $icon = null;
 
-    #[ORM\ManyToOne(inversedBy: 'users')]
+    #[ORM\ManyToOne(cascade: ['persist'])]
     private ?ProfilIcon $profilIcon = null;
 
     public function getId(): ?int
