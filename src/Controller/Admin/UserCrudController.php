@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Form\ChangePasswordType;
+use App\Service\UserService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -16,9 +18,19 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Override;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class UserCrudController extends AbstractCrudController
 {
+    public function __construct(
+        private readonly UserService $userService,
+    ) {}
+
+
     public static function getEntityFqcn(): string
     {
         return User::class;
@@ -63,6 +75,14 @@ class UserCrudController extends AbstractCrudController
     #[Override]
     public function configureActions(Actions $actions): Actions
     {
+        $changePassword = Action::new(
+            'changePassword',
+            'Modifier le mot de passe',
+            'fa fa-key'
+        )
+            ->linkToCrudAction('changePassword');
+
+
         return $actions
             // Nom des boutons page liste
             ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
@@ -87,6 +107,43 @@ class UserCrudController extends AbstractCrudController
             })
             ->update(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER, function (Action $action){
                 return $action->setLabel('Sauvegarder et continuer');
-            });
+            })
+
+            // Change password
+            ->add(Crud::PAGE_INDEX, $changePassword)
+            ->setPermission(Action::EDIT, 'ROLE_ADMIN');
+    }
+
+    #[AdminRoute(
+        path: '/{id}/change-password',
+        name: 'change_password',
+        options: ['methods' => ['GET', 'POST']]
+    )]
+    #[IsGranted('ROLE_ADMIN')]
+    public function changePassword(
+        #[MapEntity(id: 'id')] User $user,
+        Request $request
+    ): Response {
+        
+        $form=$this->createForm(ChangePasswordType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // TODO : récupérer la valeur de plainPassword.
+            $plainPassword =$form->get('plainPassword')->getData();
+            // Pour le moment, afficher seulement un flash indiquant
+            // que le formulaire est valide (aucune écriture en base).
+            $result= $this->userService->changePassword($user, $plainPassword);
+                    
+            $this->addFlash($result['type'], $result['message']);
+
+            return $this->redirectToRoute('admin_user_change_password',['id'=> $user->getId()]);
+            // return $this->redirectToRoute('admin_user_index');
+        }
+
+        return $this->render('admin/user/change_password.html.twig', [
+            'user' => $user,
+            'form' =>$form,
+        ]);
     }
 }
