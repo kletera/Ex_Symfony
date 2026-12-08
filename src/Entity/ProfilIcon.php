@@ -16,10 +16,10 @@ class ProfilIcon
     #[ORM\Column(length: 255)]
     private ?string $url = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $name = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $alt = null;
 
     public function getId(): ?int
@@ -61,5 +61,10 @@ class ProfilIcon
         $this->alt = $alt;
 
         return $this;
+    }
+
+    public function __toString()
+    {
+        return $this->name;
     }
 }
