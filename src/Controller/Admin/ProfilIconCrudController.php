@@ -5,7 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\ProfilIcon;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 class ProfilIconCrudController extends AbstractCrudController
@@ -20,7 +20,10 @@ class ProfilIconCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id')->hideOnForm(),
-            TextField::new('url'),
+            ImageField::new('url')->setBasePath('/uploads/images')
+                ->setUploadDir('public/uploads/images')
+                ->hideOnIndex()
+                ->setUploadedFileNamePattern('[uuid].[extension]'),
             TextField::new('name'),
             TextField::new('alt'),
         ];
