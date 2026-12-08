@@ -5,14 +5,17 @@ namespace App\Controller\Admin;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Font;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ThemeColor;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
-
+    
     public function __construct(private AdminUrlGenerator $adminUrlGenerator){}
 
     public function index(): Response
@@ -26,7 +29,15 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Ex Symfony');
+            ->setTitle('Ex Symfony')
+            // ->setTheme(Theme::new()
+            //     ->primaryColor('emerald')
+            //     ->radius('lg')
+            //     ->spacing('md')
+            //     ->grays('zinc')
+            //     ->font(base: Font::IbmPlexSans))
+            ;
+            
     }
 
     public function configureMenuItems(): iterable
