@@ -36,7 +36,9 @@ class UserCrudController extends AbstractCrudController
                 'mapped' => false,
                 ])
                 ->onlyWhenCreating(),
-            AssociationField::new('profilIcon')->hideOnIndex(),
+            AssociationField::new('profilIcon')
+            ->renderAsEmbeddedForm(ProfilIconCrudController::class, 'create_category_inside_an_article', 'edit_category_inside_an_article')
+            ->hideOnIndex(),
             ImageField::new('icon')->setBasePath('/uploads/images')->setUploadDir('public/uploads/images')
             ->hideOnIndex()
             ->setUploadedFileNamePattern('[uuid].[extension]'),
