@@ -1,0 +1,46 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}
+    Statistiques de la bibliothèque
+{% endblock %}
+
+{% block main %}
+    <p>Bienvenue sur le tableau de bord de Book Library.</p>
+    <ul>
+        <li>Nombre de livre : {{nblivre}}</li>
+        <li>Nombre de livre réservés : {{nblivreReB}}</li>
+        <li>Nombre de réservation : {{nblivreRe}}</li>
+        <li>Nombre de livre non réservés : {{nblivreUn}}</li>
+        <li>Verif nombre total de livres : {{nblivreUn + nblivreReB}}</li>
+        <li>Calculer le nombre de livres non réservés par soustraction : {{nblivre - nblivreReB}}</li>
+    </ul>
+
+    <p>Livre par catégories</p>
+    <ul>
+        {% for item in nbBooksByCategory %}
+        <li>
+            {{ item.category }} : {{ item.total }} livres
+        </li>
+        {% endfor %}
+    </ul>
+
+    <p>Top 5 des livres réservés</p>
+    <table>
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>Titre</th>
+                <th>Nombre de réservation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in findTopReservedBooks %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ item.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </ul>
+{% endblock %}
