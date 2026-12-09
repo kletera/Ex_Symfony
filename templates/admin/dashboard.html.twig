@@ -6,41 +6,111 @@
 
 {% block main %}
     <p>Bienvenue sur le tableau de bord de Book Library.</p>
-    <ul>
-        <li>Nombre de livre : {{nblivre}}</li>
-        <li>Nombre de livre réservés : {{nblivreReB}}</li>
-        <li>Nombre de réservation : {{nblivreRe}}</li>
-        <li>Nombre de livre non réservés : {{nblivreUn}}</li>
-        <li>Verif nombre total de livres : {{nblivreUn + nblivreReB}}</li>
-        <li>Calculer le nombre de livres non réservés par soustraction : {{nblivre - nblivreReB}}</li>
-    </ul>
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Nombre total de livres</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalBooks }}</p>
+                </div>
+            </div>
+        </div>
 
-    <p>Livre par catégories</p>
-    <ul>
-        {% for item in nbBooksByCategory %}
-        <li>
-            {{ item.category }} : {{ item.total }} livres
-        </li>
-        {% endfor %}
-    </ul>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Livres réservés</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.reservedBooks }}</p>
+                </div>
+            </div>
+        </div>
 
-    <p>Top 5 des livres réservés</p>
-    <table>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Livres non réservés</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.unreservedBooks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Réservations</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalReservations }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Utilisateurs</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalUsers }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Catégories</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.totalCategories }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6">Taux de réservation</h2>
+                    <p class="fs-2 fw-bold mb-0">{{ stats.reservationRate|number_format(2, ',', ' ') }}%</p>
+                </div>
+            </div>
+        </div>
+        {# TODO : ajouter les autres cartes #}
+    </div>
+
+    <h2>Livres par catégorie</h2>
+    <table class="table">
         <thead>
             <tr>
-                <th>id</th>
-                <th>Titre</th>
-                <th>Nombre de réservation</th>
+                <th>Catégorie</th>
+                <th>Nombre de livres</th>
             </tr>
         </thead>
         <tbody>
-            {% for item in findTopReservedBooks %}
-            <tr>
-                <td>{{ item.id }}</td>
-                <td>{{ item.title }}</td>
-                <td>{{ item.total }}</td>
-            </tr>
+            {% for row in stats.booksByCategory %}
+                <tr>
+                    <td>{{ row.category }}</td>
+                    <td>{{ row.total }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2">Aucune donnée disponible.</td></tr>
             {% endfor %}
         </tbody>
-    </ul>
+    </table>
+
+    <h2>Top 5 des livres réservés</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Nombre total de réservation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in stats.topReservedBooks %}
+                <tr>
+                    <td>{{ row.id }}</td>
+                    <td>{{ row.title }}</td>
+                    <td>{{ row.total }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">Aucune donnée disponible.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}

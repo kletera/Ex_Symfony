@@ -2,7 +2,7 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\BookRepository;
+use App\Service\StatisticsService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -15,7 +15,7 @@ class DashboardController extends AbstractDashboardController
 {
     
     public function __construct(
-         private readonly BookRepository $bookRepo,
+         private readonly StatisticsService $statisticsService,
     ){}
 
     public function index( ): Response
@@ -24,12 +24,7 @@ class DashboardController extends AbstractDashboardController
         // ->setController(CategoryCrudController::class)
         // ->generateUrl();
         return $this->render('admin/dashboard.html.twig',[
-            'nblivre' => $this->bookRepo->countBooks(),
-            'nblivreReB' => $this->bookRepo->countReservedBooks(),
-            'nblivreRe' => $this->bookRepo->countReservations(),
-            'nblivreUn' => $this->bookRepo->countUnreservedBooks(),
-            'nbBooksByCategory'=> $this->bookRepo->countBooksByCategory(),
-            'findTopReservedBooks'=>$this->bookRepo->findTopReservedBooks(),
+            'stats' => $this->statisticsService->getDashboardStats(),
         ]);
     }
 
