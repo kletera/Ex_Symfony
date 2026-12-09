@@ -9,6 +9,7 @@ use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserService
 {
@@ -17,6 +18,7 @@ class UserService
         private readonly UserRepository $userRepository,
         public readonly UploadFileService $upload,
         public readonly ValidatorInterface $validator,
+        private readonly UserPasswordHasherInterface $passwordHasher
     ) {}
 
     public function getAllUser(){
@@ -97,5 +99,21 @@ class UserService
         }
 
         return ['type' => 'success', 'message' => 'Votre compte a bien été créé.'];
+    }
+
+    public function changePassword(User $user, string $plainPassword): array {
+        // TODO : hacher le mot de passe avec le hasher injecté.
+        $hashedPassword = $this->passwordHasher->hashPassword($user, $plainPassword);
+        // TODO : affecter le hash à l'entité User.
+        $user->setPassword($hashedPassword);
+        // TODO : enregistrer la modification avec Doctrine.
+
+        try{
+            $this->em->flush();
+        }catch(ORMException $or){
+            return ['type'=>'error', 'message'=>"Échec de l'enregistrement."];
+        }
+
+        return ['type' => 'success', 'message' => 'Votre mot de passe a été mis à jour avec succès.'];
     }
 }
