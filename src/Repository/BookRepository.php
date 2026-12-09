@@ -88,4 +88,69 @@ class BookRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function countBooks(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(b.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function countReservedBooks(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(DISTINCT b.id)')
+            ->innerJoin('b.user', 'u')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function countReservations(): int{
+        return (int) $this->createQueryBuilder('b')
+        ->select('COUNT(u.id)')
+        ->innerJoin('b.user', 'u')
+        ->getQuery()
+        ->getSingleScalarResult();
+    }
+
+    public function countUnreservedBooks(): int{
+        return (int) $this->createQueryBuilder('b')
+        ->select('COUNT(DISTINCT b.id)')
+        ->leftJoin('b.user', 'u')
+        ->andWhere('u.id IS NULL')
+        ->getQuery()
+        ->getSingleScalarResult();
+    }
+
+    public function countBooksByCategory(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('c.name AS category')
+            ->addSelect('COUNT(b.id) AS total')
+            ->innerJoin('b.categories', 'c')
+            // TODO : regrouper par identifiant et nom de catégorie
+            ->groupBy('c.id')
+            ->addGroupBy('category')
+            // TODO : trier par total décroissant, puis par nom croissant
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('category', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+    }
+
+    public function findTopReservedBooks(int $limit = 5): array{
+        return $this->createQueryBuilder('b')
+            ->select('b.id')
+            ->addSelect('b.title')
+            ->addSelect('COUNT(b.id) AS total')
+            ->innerJoin('b.user', 'u')
+            ->groupBy('b.id')
+            ->addGroupBy('b.title')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('b.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getScalarResult();
+    }
 }

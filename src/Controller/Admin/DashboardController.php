@@ -2,28 +2,30 @@
 
 namespace App\Controller\Admin;
 
+use App\Service\StatisticsService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Font;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ThemeColor;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
+
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
     
-    public function __construct(private AdminUrlGenerator $adminUrlGenerator){}
+    public function __construct(
+         private readonly StatisticsService $statisticsService,
+    ){}
 
-    public function index(): Response
+    public function index( ): Response
     {
-        $url = $this->adminUrlGenerator
-        ->setController(CategoryCrudController::class)
-        ->generateUrl();
-        return $this->redirect($url);
+        // $url = $this->adminUrlGenerator
+        // ->setController(CategoryCrudController::class)
+        // ->generateUrl();
+        return $this->render('admin/dashboard.html.twig',[
+            'stats' => $this->statisticsService->getDashboardStats(),
+        ]);
     }
 
     public function configureDashboard(): Dashboard
