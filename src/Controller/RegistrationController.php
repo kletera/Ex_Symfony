@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
+use App\Service\EmailService;
 use App\Service\UserService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +16,7 @@ class RegistrationController extends AbstractController
 {
     public function __construct(
         private readonly UserService $userService,
+        private readonly EmailService $emailService,
     ) 
     {}
 
@@ -31,7 +33,9 @@ class RegistrationController extends AbstractController
             $icon = $form->get('icon')->getData();
 
             $result=$this->userService->create($user, $icon);
-                    
+            
+            $this->emailService->sendEmail($user);
+            
             $this->addFlash($result['type'], $result['message']);
             return $this->redirectToRoute('app_register');
         }

@@ -29,6 +29,7 @@ final class EmailController extends AbstractController
             $mailer->send($email);
         } catch (TransportExceptionInterface $t) {
             //traitement de l'exception
+            echo $t->getMessage();
         }
 
         return $this->render('email/index.html.twig', [
