@@ -18,7 +18,7 @@ class UserService
         private readonly UserRepository $userRepository,
         public readonly UploadFileService $upload,
         public readonly ValidatorInterface $validator,
-        private readonly UserPasswordHasherInterface $passwordHasher
+        private readonly UserPasswordHasherInterface $hash
     ) {}
 
     public function getAllUser(){
@@ -69,41 +69,55 @@ class UserService
         return ['type' => 'success', 'message' => 'Votre compte a été mis a jour avec succéer.'];
     }
 
-    public function create(User $user, ?UploadedFile $file=null): array{
-
+    public function create(User $user, ?UploadedFile $file = null): array
+    {
+        //Setter le nom de l'image
         $user->setIcon('profil.png');
 
-        // Verifier si le compte n'existe pas
-        if ($this->userRepository->findOneBy(["email" => $user->getEmail()])){
-            return ["type" => "error", "message"=> "Le compte n'existe pas"];
+        //Vérifier si le compte n'existe pas déja
+        if ($this->userRepository->findOneBy(["email" => $user->getEmail()])) {
+
+            return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
+        }
+   
+        //Erreur de validations
+        $errors = $this->validator->validate($user);
+
+        //Test si on a des erreurs de validation
+        if (count($errors) > 0) {
+            //récupération du premier message d'erreur
+            return ["type" => "warning", "message" => $errors[0]->getMessage()];
         }
 
-        // Récupération du fichier
-        if($file){
+        //Récupération du fichier
+        if ($file) {
             try {
                 //Appel du service
                 $newFilename = $this->upload->upload($file);
-
                 //Set du nom du fichier renommé
                 $user->setIcon($newFilename);
             } catch (FileException $e) {
-                return ['type'=>'warning', 'message'=>$e->getMessage()];
+                return ["type" => "warning", "message" => $e->getMessage()];
             }
-        
-        }
-        try{
-            $this->em->persist($user);
-            $this->em->flush();
-        }catch(ORMException $or){
-            return ['type'=>'error', 'message'=>"Enregistrement échouer"];
         }
 
-        return ['type' => 'success', 'message' => 'Votre compte a bien été créé.'];
+        try {
+            $user->setPassword($this->hash->hashPassword($user, $user->getPassword()));
+            //persister
+            $this->em->persist($user);
+            //flush
+            $this->em->flush();
+        } catch (ORMException $or) {
+
+            return ["type" => "danger", "message" => "Enregistrement impossible"];
+        }
+
+        return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été ajouté"];
     }
 
     public function changePassword(User $user, string $plainPassword): array {
         // TODO : hacher le mot de passe avec le hasher injecté.
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $plainPassword);
+        $hashedPassword = $this->hash->hashPassword($user, $plainPassword);
         // TODO : affecter le hash à l'entité User.
         $user->setPassword($hashedPassword);
         // TODO : enregistrer la modification avec Doctrine.

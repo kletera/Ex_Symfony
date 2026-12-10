@@ -21,22 +21,25 @@ class RegistrationController extends AbstractController
     {}
 
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request
-    ): Response
+    public function register(Request $request): Response
     {
         $user = new User();
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $icon = $form->get('icon')->getData();
-
-            $result=$this->userService->create($user, $icon);
+        if ($form->isSubmitted()) {
+            //Récupération du fichier 
+            $file = $form->get('icon')->getData();
+            $user->setPassword($form->get('plainPassword')->getData());
+     
+            //Appel du service
+            $flash = $this->userService->create($user, $file);
             
+            //envoie du mail d'activation
             $this->emailService->sendEmail($user);
-            
-            $this->addFlash($result['type'], $result['message']);
+
+            $this->addFlash($flash["type"], $flash["message"]);
+
             return $this->redirectToRoute('app_register');
         }
 
